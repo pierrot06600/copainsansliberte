@@ -1,0 +1,6 @@
+{
+  "name": "Ensemble en CE2",
+  "description": "Support de discussion interactif en 7 diapositives pour une classe de CE2 sur le thème : être un bon camarade, respecter la liberté de chacun et dire la vérité.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
