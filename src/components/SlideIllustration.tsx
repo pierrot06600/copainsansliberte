@@ -1,48 +1,38 @@
-import React, { useState, useEffect } from 'react';
-import { Sparkles } from 'lucide-react';
+import React from 'react';
+import { getSlideImage } from '../utils/images';
 
 interface SlideIllustrationProps {
-  src?: string;
-  alt?: string;
-  captionTitle: string;
+  image?: string;
+  title: string;
+  caption?: string;
 }
 
 export const SlideIllustration: React.FC<SlideIllustrationProps> = ({
-  src,
-  alt,
-  captionTitle
+  image,
+  title,
+  caption = 'Illustration de discussion en classe',
 }) => {
-  const [hasError, setHasError] = useState(false);
+  const resolvedSrc = image ? getSlideImage(image) : undefined;
 
-  useEffect(() => {
-    setHasError(false);
-  }, [src]);
-
-  if (!src || hasError) {
+  if (resolvedSrc) {
     return (
-      <div
-        className="flex h-full min-h-[260px] w-full flex-col items-center justify-center rounded-xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-amber-50 p-8 text-center"
-        role="img"
-        aria-label={alt || captionTitle}
-      >
-        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white text-blue-600 shadow-sm border border-slate-200">
-          <Sparkles className="h-6 w-6" aria-hidden="true" />
-        </div>
-        <p className="font-display text-lg font-semibold text-slate-800">{captionTitle}</p>
-        <p className="mt-1 text-sm text-slate-600">Illustration de discussion en classe</p>
-      </div>
+      <figure className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <img
+          src={resolvedSrc}
+          alt={title}
+          className="h-72 w-full object-cover sm:h-80"
+        />
+        <figcaption className="px-4 py-3 text-center text-sm text-slate-600">
+          {caption}
+        </figcaption>
+      </figure>
     );
   }
 
   return (
-    <div className="relative h-full min-h-[260px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-      <img
-        src={src}
-        alt={alt || captionTitle}
-        referrerPolicy="no-referrer"
-        onError={() => setHasError(true)}
-        className="h-full w-full object-cover"
-      />
+    <div className="flex h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-amber-50/40 p-6 text-center sm:h-80">
+      <p className="text-base font-semibold text-slate-800">{title}</p>
+      <p className="mt-1 text-sm text-slate-500">{caption}</p>
     </div>
   );
 };
