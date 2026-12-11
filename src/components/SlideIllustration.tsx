@@ -1,5 +1,30 @@
 import React from 'react';
-import { getSlideImage } from '../utils/images';
+
+const imageModules = import.meta.glob('../assets/images/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+
+const slideImages: Record<string, string> = Object.fromEntries(
+  Object.entries(imageModules).map(([path, url]) => {
+    const fileName = path.split('/').pop() || '';
+    return [fileName, url];
+  })
+);
+
+function getSlideImage(keyOrFileName?: string): string | undefined {
+  if (!keyOrFileName) return undefined;
+
+  if (slideImages[keyOrFileName]) {
+    return slideImages[keyOrFileName];
+  }
+
+  const matchedEntry = Object.entries(slideImages).find(([fileName]) =>
+    fileName.toLowerCase().includes(keyOrFileName.toLowerCase())
+  );
+
+  return matchedEntry ? matchedEntry[1] : undefined;
+}
 
 interface SlideIllustrationProps {
   image?: string;
@@ -12,7 +37,7 @@ export const SlideIllustration: React.FC<SlideIllustrationProps> = ({
   title,
   caption = 'Illustration de discussion en classe',
 }) => {
-  const resolvedSrc = image ? getSlideImage(image) : undefined;
+  const resolvedSrc = getSlideImage(image);
 
   if (resolvedSrc) {
     return (
