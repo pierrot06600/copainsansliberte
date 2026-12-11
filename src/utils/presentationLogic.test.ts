@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import {
   SLIDES,
   GOLDEN_RULES,
+  TEACHER_GUIDE_SUMMARY,
+  WORKSHEET_FRIENDSHIP_WORDS,
   clampSlideIndex,
   getNextSlideIndex,
   getPrevSlideIndex,
   getSlideProgressPercentage,
   parseInitialSlideFromQuery,
+  parseInitialViewFromQuery,
   toggleSelection,
   isCharterComplete,
   getSpaceFeedback,
@@ -31,13 +34,18 @@ test('slide navigation clamps boundaries cleanly', () => {
   assert.equal(getPrevSlideIndex(4), 3);
 });
 
-test('progress percentage and query param parsing return expected slide indices', () => {
+test('progress percentage and query param parsing return expected slide indices and views', () => {
   assert.equal(getSlideProgressPercentage(0), 14);
   assert.equal(getSlideProgressPercentage(6), 100);
   assert.equal(parseInitialSlideFromQuery('?slide=3'), 2);
   assert.equal(parseInitialSlideFromQuery('?diapo=7'), 6);
   assert.equal(parseInitialSlideFromQuery('?slide=invalid'), 0);
   assert.equal(parseInitialSlideFromQuery(''), 0);
+
+  assert.equal(parseInitialViewFromQuery(''), 'presentation');
+  assert.equal(parseInitialViewFromQuery('?view=fiche'), 'worksheet');
+  assert.equal(parseInitialViewFromQuery('?view=worksheet'), 'worksheet');
+  assert.equal(parseInitialViewFromQuery('?view=guide'), 'teacher-guide');
 });
 
 test('selection toggling and charter completion track class rules accurately', () => {
@@ -62,4 +70,12 @@ test('personal space feedback and justice evaluation return appropriate pedagogi
   const unfair = evaluateJusticeChoice('unfair');
   assert.equal(unfair.isFair, false);
   assert.match(unfair.title, /chantage/i);
+});
+
+test('teacher guide covers all 7 slides and worksheet includes 3 positive friendship words', () => {
+  for (const slide of SLIDES) {
+    assert.ok(TEACHER_GUIDE_SUMMARY.slideTimings[slide.id], `Missing timing for ${slide.id}`);
+  }
+  const positiveWords = WORKSHEET_FRIENDSHIP_WORDS.filter((w) => w.isFriendship);
+  assert.equal(positiveWords.length, 3);
 });

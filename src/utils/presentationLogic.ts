@@ -291,3 +291,67 @@ export function evaluateJusticeChoice(choice: 'unfair' | 'fair'): JusticeFeedbac
     isFair: false
   };
 }
+
+export type AppView = 'presentation' | 'worksheet' | 'teacher-guide';
+
+export function parseInitialViewFromQuery(search: string): AppView {
+  const params = new URLSearchParams(search);
+  const raw = (params.get('view') ?? params.get('vue') ?? '').toLowerCase();
+  if (raw === 'worksheet' || raw === 'fiche' || raw === 'eleve') {
+    return 'worksheet';
+  }
+  if (raw === 'guide' || raw === 'teacher-guide' || raw === 'enseignant') {
+    return 'teacher-guide';
+  }
+  return 'presentation';
+}
+
+export interface TeacherGuideSummary {
+  level: string;
+  duration: string;
+  theme: string;
+  generalObjective: string;
+  goldenPostureRules: string[];
+  slideTimings: Record<SlideKind, string>;
+}
+
+export const TEACHER_GUIDE_SUMMARY: TeacherGuideSummary = {
+  level: 'CE2 (élèves de 8 à 9 ans) · Enseignement Moral et Civique (EMC)',
+  duration: '35 à 45 minutes (discussion collective + trace écrite)',
+  theme: 'Être un bon camarade\u00A0: respecter la liberté de chacun et dire la vérité',
+  generalObjective:
+    'Sensibiliser les élèves à l’importance de laisser de l’espace personnel aux autres et à la gravité du chantage ou du mensonge, dans un climat bienveillant, positif et sans jamais désigner un élève en particulier.',
+  goldenPostureRules: [
+    'Toujours parler à partir des personnages fictifs (Léo et Sam) pour protéger chaque enfant et éviter tout règlement de comptes en public.',
+    'Si un élève cite le prénom d’un camarade, recadrer avec douceur\u00A0: «\u00A0Ici on parle de la règle pour toute la classe\u00A0; si tu as vécu quelque chose de difficile, tu pourras m’en parler en privé juste après.\u00A0»',
+    'Valoriser la différence entre «\u00A0rapporter pour embêter\u00A0» et «\u00A0prévenir un adulte quand on a peur ou qu’on subit une injustice\u00A0».'
+  ],
+  slideTimings: {
+    title: '3 min',
+    intro: '5 min',
+    situation1: '7 min',
+    message1: '5 min',
+    situation2: '7 min',
+    message2: '5 min',
+    conclusion: '5 min'
+  }
+};
+
+export interface WorksheetWordOption {
+  id: string;
+  label: string;
+  isFriendship: boolean;
+}
+
+export const WORKSHEET_FRIENDSHIP_WORDS: WorksheetWordOption[] = [
+  { id: 'partage', label: 'Partage', isFriendship: true },
+  { id: 'menace', label: 'Menace', isFriendship: false },
+  { id: 'joie', label: 'Joie', isFriendship: true },
+  { id: 'respect', label: 'Respect', isFriendship: true },
+  { id: 'chantage', label: 'Chantage', isFriendship: false },
+  { id: 'peur', label: 'Peur', isFriendship: false }
+];
+
+export const WORKSHEET_TRUSTED_ADULTS_EXAMPLES =
+  'La maîtresse ou le maître, les animateurs, les ATSEM, mes parents.';
+
