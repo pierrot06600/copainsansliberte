@@ -7,43 +7,52 @@ const imageModules = import.meta.glob('../assets/images/*.{jpg,jpeg,png,webp}', 
 
 const slideImages: Record<string, string> = Object.fromEntries(
   Object.entries(imageModules).map(([path, url]) => {
-    const fileName = path.split('/').pop() || '';
+    const fileName = path.split('/').pop()?.toLowerCase() || '';
     return [fileName, url];
   })
 );
 
-function getSlideImage(keyOrFileName?: string): string | undefined {
-  if (!keyOrFileName) return undefined;
+function findImage(rawValue?: unknown): string | undefined {
+  if (typeof rawValue !== 'string' || !rawValue.trim()) return undefined;
 
-  if (slideImages[keyOrFileName]) {
-    return slideImages[keyOrFileName];
+  // Extrait uniquement le nom du fichier (ex. "/src/assets/images/slide_cover.jpg" -> "slide_cover.jpg")
+  const cleanName = decodeURIComponent(rawValue).split('/').pop()?.toLowerCase() || '';
+  if (!cleanName) return undefined;
+
+  if (slideImages[cleanName]) {
+    return slideImages[cleanName];
   }
 
-  const matchedEntry = Object.entries(slideImages).find(([fileName]) =>
-    fileName.toLowerCase().includes(keyOrFileName.toLowerCase())
+  // Recherche par correspondance partielle
+  const found = Object.entries(slideImages).find(
+    ([fileName]) => fileName.includes(cleanName) || cleanName.includes(fileName.replace(/\.[^.]+$/, ''))
   );
 
-  return matchedEntry ? matchedEntry[1] : undefined;
+  return found ? found[1] : undefined;
 }
 
-interface SlideIllustrationProps {
-  image?: string;
-  title: string;
-  caption?: string;
-}
+export const SlideIllustration: React.FC<Record<string, any>> = (props) => {
+  // Cherche dans toutes les props textuelles passées au composant (image, imageUrl, src, etc.)
+  let resolvedSrc: string | undefined;
+  for (const value of Object.values(props)) {
+    resolvedSrc = findImage(value);
+    if (resolvedSrc) break;
+  }
 
-export const SlideIllustration: React.FC<SlideIllustrationProps> = ({
-  image,
-  title,
-  caption = 'Illustration de discussion en classe',
-}) => {
-  const resolvedSrc = getSlideImage(image);
+  // En dernier recours, si aucune prop ne contient le nom du fichier, on affiche l'image de couverture
+  const fallbackSrc =
+    resolvedSrc ||
+    slideImages['slide_cover_classroom_1796964969620.jpg'] ||
+    Object.values(slideImages)[0];
 
-  if (resolvedSrc) {
+  const title = props.title || props.alt || 'Illustration de discussion en classe';
+  const caption = props.caption || 'Illustration de discussion en classe';
+
+  if (fallbackSrc) {
     return (
       <figure className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <img
-          src={resolvedSrc}
+          src={fallbackSrc}
           alt={title}
           className="h-72 w-full object-cover sm:h-80"
         />
